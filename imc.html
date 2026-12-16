@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora IMC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef5f0;
+      color: #20352b;
+      text-align: center;
+      padding: 40px 16px;
+    }
+
+    main {
+      max-width: 420px;
+      margin: auto;
+      padding: 28px;
+      background: white;
+      border-radius: 18px;
+    }
+
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      background: #19745b;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #telaResultados {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 28px;
+  background: white;
+  border-radius: 18px;
+}
+
+.barra-imc {
+  position: relative;
+  display: flex;
+  height: 20px;
+  margin: 30px 0;
+}
+
+.faixa.azul { flex: 3.5; background: #1677d2; }
+.faixa.verde { flex: 6.5; background: #3ca84b; }
+.faixa.amarela { flex: 5; background: #f0c419; }
+.faixa.laranja { flex: 5; background: #f58220; }
+.faixa.vermelha { flex: 5; background: #e53955; }
+.faixa.marrom { flex: 5; background: #60352e; }
+
+#marcador {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 4px;
+  height: 36px;
+  background: #0b2465;
+  border-radius: 3px;
+  transform: translateX(-50%);
+}
+  </style>
+</head>
+
+<body>
+<main id="telaFormulario">
+  <h1>Calculadora de IMC</h1>
+    <p>Digite seu peso e sua altura para calcular.</p>
+
+    <label for="peso">Peso (kg)</label>
+    <input id="peso" type="number" step="0.1" placeholder="Ex.: 60">
+
+    <label for="altura">Altura (cm)</label>
+    <input id="altura" type="number" step="0.1" placeholder="Ex.: 165">
+
+    <label for="idade">Idade (anos)</label>
+    <input id="idade" type="number" min="1" step="1" placeholder="Ex.: 25">
+
+    <button onclick="calcularIMC()">Calcular</button>
+
+    <h2 id="resultado"></h2>
+    <p>O IMC é uma estimativa geral. Para menores de 18 anos, a interpretação é diferente.</p>
+  </main>
+  <section id="telaResultados" hidden>
+  <h1>Resultado do seu IMC</h1>
+  <p>Seu IMC: <strong id="valorResultado"></strong></p>
+  <h2 id="classificacao"></h2>
+  <p id="avisoResultado"></p>
+
+  <div id="grafico" hidden>
+    <div class="barra-imc">
+      <span class="faixa azul"></span>
+      <span class="faixa verde"></span>
+      <span class="faixa amarela"></span>
+      <span class="faixa laranja"></span>
+      <span class="faixa vermelha"></span>
+      <span class="faixa marrom"></span>
+      <span id="marcador"></span>
+    </div>
+
+    <p>🔵 Abaixo de 18,5: peso baixo</p>
+    <p>🟢 18,5 a 24,9: faixa usual</p>
+    <p>🟡 25 a 29,9: sobrepeso</p>
+    <p>🟠 30 a 34,9: obesidade classe I</p>
+    <p>🔴 35 a 39,9: obesidade classe II</p>
+    <p>🟤 40 ou mais: obesidade classe III</p>
+  </div>
+
+  <button type="button" onclick="novoCalculo()">Novo cálculo</button>
+</section>
+
+  <script>
+  function calcularIMC() {
+    const peso = Number(document.getElementById("peso").value);
+    const altura = Number(document.getElementById("altura").value) / 100;
+    const idade = Number(document.getElementById("idade").value);
+    const resultado = document.getElementById("resultado");
+
+    if (peso <= 0 || altura <= 0 || idade < 2 || !Number.isInteger(idade)) {
+      resultado.textContent = "Preencha peso, altura e idade corretamente.";
+      return;
+    }
+
+    const imc = peso / (altura * altura);
+
+    document.getElementById("valorResultado").textContent =
+      imc.toFixed(1).replace(".", ",");
+
+    document.getElementById("telaFormulario").hidden = true;
+    document.getElementById("telaResultados").hidden = false;
+
+    const classificacao = document.getElementById("classificacao");
+    const aviso = document.getElementById("avisoResultado");
+    const grafico = document.getElementById("grafico");
+
+    if (idade < 20) {
+      classificacao.textContent = "Resultado calculado";
+      aviso.textContent =
+        "Para menores de 20 anos, a interpretação precisa considerar idade e sexo. Este gráfico adulto não se aplica.";
+      grafico.hidden = true;
+      return;
+    }
+
+    grafico.hidden = false;
+    aviso.textContent =
+      "O IMC é uma referência geral e não substitui uma avaliação profissional.";
+
+    let nome;
+    if (imc < 18.5) nome = "Peso baixo";
+    else if (imc < 25) nome = "Faixa usual";
+    else if (imc < 30) nome = "Sobrepeso";
+    else if (imc < 35) nome = "Obesidade classe I";
+    else if (imc < 40) nome = "Obesidade classe II";
+    else nome = "Obesidade classe III";
+
+    classificacao.textContent = "Classificação: " + nome;
+
+    const posicao = Math.max(0, Math.min(100, ((imc - 15) / 30) * 100));
+    document.getElementById("marcador").style.left = posicao + "%";
+  }
+
+  function novoCalculo() {
+    document.getElementById("telaResultados").hidden = true;
+    document.getElementById("telaFormulario").hidden = false;
+    document.getElementById("resultado").textContent = "";
+  }
+</script>
+</body>
+</html>
